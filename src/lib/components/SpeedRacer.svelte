@@ -13,7 +13,7 @@
 	let car = { x: 175, y: 500, width: 50, height: 80 };
 	let obstacles = [];
 	let frameCount = 0;
-	let speed = 5;
+	let speed = 3;
 
 	function update() {
 		if (gameState !== 'playing') return;
@@ -24,7 +24,7 @@
 		}
 
 		// Spawn obstacles
-		if (frameCount % 40 === 0) {
+		if (frameCount % 70 === 0) {
 			const x = Math.random() * (canvas.width - 50);
 			obstacles.push({ x, y: -100, width: 50, height: 50, color: '#f43f5e' });
 		}
@@ -129,10 +129,10 @@
 	});
 </script>
 
-<div class="speed-racer-container glass-card overflow-hidden border-4 border-white/5">
-	<canvas bind:this={canvas} width="400" height="600"></canvas>
+<div class="speed-racer-container glass-card overflow-hidden border-4 border-white/5 w-full max-w-[400px] aspect-[2/3] mx-auto relative">
+	<canvas bind:this={canvas} width="400" height="600" class="w-full h-full object-contain"></canvas>
 	<div class="controls absolute bottom-4 left-0 w-full flex justify-center gap-4 px-4 opacity-50">
-		<div class="px-3 py-1 bg-white/10 rounded text-xs">Use ← → Arrows to Drive</div>
+		<div class="px-3 py-1 bg-white/10 rounded text-[10px]">Use ← → Arrows to Drive</div>
 	</div>
 </div>
 

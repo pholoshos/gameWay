@@ -22,6 +22,7 @@
 
 	let lobbyState = $state('menu'); // menu, searching, waiting, playing, results
 	let selectedGame = $state('flappy'); // flappy, memory, speed
+	let isPractice = $state(false);
 	let players = $state([]);
 	let timer = $state(0);
 	let entryFee = $state(10);
@@ -58,19 +59,22 @@
 		'https://api.dicebear.com/7.x/avataaars/svg?seed=Milo'
 	];
 
-	function startSearch() {
+	function startSearch(practice = false) {
+		isPractice = practice;
 		lobbyState = 'searching';
 		players = [{ name: 'You', avatar: avatars[0], score: 0 }];
 		
+		const searchTime = isPractice ? 500 : 2000;
+
 		// Simulate finding an opponent
 		setTimeout(() => {
 			players = [
 				...players,
-				{ name: 'DarkKnight99', avatar: avatars[1], score: 0 }
+				{ name: isPractice ? 'Training Bot' : 'DarkKnight99', avatar: avatars[1], score: 0 }
 			];
 			lobbyState = 'waiting';
 			startCountdown();
-		}, 2000);
+		}, searchTime);
 	}
 
 	function startCountdown() {
@@ -93,10 +97,10 @@
 		
 		if (currentScore > opponentScore) {
 			winner = 'You';
-			auth.updateBalance(user.balance + prizePool);
+			if (!isPractice) auth.updateBalance(user.balance + prizePool);
 		} else if (currentScore < opponentScore) {
-			winner = 'DarkKnight99';
-			auth.updateBalance(user.balance - entryFee);
+			winner = isPractice ? 'Bot' : 'DarkKnight99';
+			if (!isPractice) auth.updateBalance(user.balance - entryFee);
 		} else {
 			winner = 'Draw';
 		}
@@ -111,32 +115,17 @@
 </script>
 
 <div class="lobby-wrapper mx-auto p-8 w-full">
-	<header class="lobby-header flex justify-between items-center mb-12">
-		<div class="logo text-3xl font-extrabold tracking-tight">game<span class="gradient-text">Way</span></div>
-		<div class="flex items-center gap-6">
-			<div class="user-profile flex items-center gap-3">
-				<img src={user?.avatar} alt="" class="w-10 h-10 rounded-full border border-white/20" />
-				<span class="font-bold text-sm hidden md:block">{user?.username}</span>
-			</div>
-			<div class="wallet glass-card px-6 py-2 flex items-center gap-4 rounded-2xl">
-				<span class="wallet-label text-sm text-slate-400 font-medium">Balance:</span>
-				<span class="wallet-amount text-emerald-400 font-bold text-xl">${user?.balance || 0}</span>
-			</div>
-			<button class="btn-secondary px-4 py-2 text-xs" onclick={() => auth.logout()}>Logout</button>
-		</div>
-	</header>
-
 	<main class="lobby-content w-full flex justify-center">
 		{#if lobbyState === 'menu'}
 			<div class="menu-view animate-fade-in w-full flex justify-center">
-				<div class="hero-card glass-card p-10 text-center max-w-[1400px] w-full border border-white/10 rounded-[3rem] shadow-2xl">
+				<div class="hero-card glass-card p-6 sm:p-10 text-center max-w-[1400px] w-full border border-white/10 rounded-[2rem] sm:rounded-[3rem] shadow-2xl">
 					<div class="mb-10">
 						<h2 class="text-4xl font-black mb-2 tracking-tight">The Arena</h2>
 						<p class="text-slate-400">Select a challenge and prove your skills.</p>
 					</div>
 					
 					<!-- Search & Filters -->
-					<div class="filters flex flex-col md:flex-row gap-4 mb-8">
+					<div class="filters flex flex-col lg:flex-row gap-4 mb-8">
 						<div class="search-box relative flex-1">
 							<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">🔍</span>
 							<input 
@@ -193,13 +182,22 @@
 						{/each}
 					</div>
 
-					<button 
-						class="btn-primary w-full py-5 rounded-2xl text-xl font-black shadow-[0_10px_30px_rgba(124,58,237,0.4)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:grayscale" 
-						onclick={startSearch}
-						disabled={!selectedGame}
-					>
-						Enter Competition
-					</button>
+					<div class="flex flex-col sm:flex-row gap-4">
+						<button 
+							class="btn-secondary flex-1 py-5 rounded-2xl text-xl font-bold transition-all hover:scale-[1.02] disabled:opacity-50" 
+							onclick={() => startSearch(true)}
+							disabled={!selectedGame}
+						>
+							Practice Run
+						</button>
+						<button 
+							class="btn-primary flex-[2] py-5 rounded-2xl text-xl font-black shadow-[0_10px_30px_rgba(124,58,237,0.4)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:grayscale" 
+							onclick={() => startSearch(false)}
+							disabled={!selectedGame}
+						>
+							Enter Competition
+						</button>
+					</div>
 				</div>
 			</div>
 
@@ -272,7 +270,9 @@
 						</div>
 					</div>
 					<div class="payout text-5xl font-black mb-8">
-						{#if winner === 'You'}
+						{#if isPractice}
+							<span class="text-slate-500 text-2xl">Practice Session Complete</span>
+						{:else if winner === 'You'}
 							<span class="text-emerald-400">+${prizePool}</span>
 						{:else if winner === 'Draw'}
 							<span class="text-slate-400">Refunded</span>
@@ -280,7 +280,14 @@
 							<span class="text-rose-400">-${entryFee}</span>
 						{/if}
 					</div>
-					<button class="btn-primary w-full py-4 rounded-xl font-bold" onclick={backToMenu}>Continue</button>
+					<div class="flex flex-col gap-3">
+						<button class="btn-primary w-full py-4 rounded-xl font-bold" onclick={() => startSearch(isPractice)}>
+							{isPractice ? 'Practice Again' : 'Find New Match'}
+						</button>
+						<button class="btn-secondary w-full py-3 rounded-xl font-bold text-sm opacity-60 hover:opacity-100" onclick={backToMenu}>
+							Back to Arena
+						</button>
+					</div>
 				</div>
 			</div>
 		{/if}
@@ -291,8 +298,14 @@
 	.lobby-wrapper {
 		max-width: 1600px;
 		margin: 0 auto;
-		padding: 4rem 2rem;
+		padding: 2rem 1rem;
 		width: 100%;
+	}
+
+	@media (min-width: 640px) {
+		.lobby-wrapper {
+			padding: 4rem 2rem;
+		}
 	}
 
 	.lobby-header {

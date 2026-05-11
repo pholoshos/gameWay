@@ -10,7 +10,7 @@
 	let frameId;
 
 	function spawnEnemy() {
-		if (Math.random() < 0.03) {
+		if (Math.random() < 0.015) {
 			enemies.push({
 				id: Math.random(),
 				x: Math.random() * 360 + 20,
@@ -76,8 +76,8 @@
 	});
 </script>
 
-<div class="star-shooter-container glass-card overflow-hidden border-4 border-white/5 bg-[#0a0a0c]">
-	<svg width="400" height="600" viewBox="0 0 400 600">
+<div class="star-shooter-container glass-card overflow-hidden border-4 border-white/5 bg-[#0a0a0c] w-full max-w-[400px] aspect-[2/3] mx-auto relative">
+	<svg width="400" height="600" viewBox="0 0 400 600" class="w-full h-full">
 		<!-- Stars -->
 		{#each Array(20) as _, i}
 			<circle cx={(i * 137) % 400} cy={(i * 223 + score) % 600} r="1" fill="white" opacity="0.3" />

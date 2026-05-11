@@ -9,7 +9,7 @@
 	let moves = $state(0);
 	let score = $state(0);
 	let startTime = $state(Date.now());
-	let timeLeft = $state(60);
+	let timeLeft = $state(90);
 
 	const symbols = ['🎮', '🕹️', '👾', '🚀', '🌌', '🌠', '🛸', '💎'];
 
@@ -67,7 +67,7 @@
 	});
 </script>
 
-<div class="memory-game glass-card p-8 w-full max-w-lg mx-auto">
+<div class="memory-game glass-card p-4 sm:p-8 w-full max-w-lg mx-auto rounded-3xl">
 	<div class="game-header flex justify-between mb-8">
 		<div class="stat">
 			<span class="block text-xs uppercase text-slate-500">Moves</span>

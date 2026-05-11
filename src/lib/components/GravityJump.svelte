@@ -21,9 +21,9 @@
 		platforms = [];
 		for (let i = 0; i < 6; i++) {
 			platforms.push({
-				x: i * 150,
+				x: i * 180,
 				y: 400 + Math.random() * 100,
-				width: 100,
+				width: 150,
 				height: 20
 			});
 		}
@@ -34,17 +34,17 @@
 		player.y += player.vy;
 
 		// Move world
-		scrollOffset += 3;
+		scrollOffset += 2;
 		platforms.forEach(p => {
-			p.x -= 3;
+			p.x -= 2;
 		});
 
 		// Spawn new platforms
 		if (platforms[platforms.length - 1].x < canvas.width) {
 			platforms.push({
-				x: platforms[platforms.length - 1].x + 150 + Math.random() * 50,
+				x: platforms[platforms.length - 1].x + 180 + Math.random() * 50,
 				y: 350 + Math.random() * 150,
-				width: 100,
+				width: 150,
 				height: 20
 			});
 		}
@@ -139,8 +139,8 @@
 	});
 </script>
 
-<div class="gravity-jump-container glass-card overflow-hidden border-4 border-white/5 bg-[#0a0a0c]">
-	<canvas bind:this={canvas} width="600" height="600"></canvas>
+<div class="gravity-jump-container glass-card overflow-hidden border-4 border-white/5 bg-[#0a0a0c] w-full max-w-[600px] aspect-square mx-auto relative">
+	<canvas bind:this={canvas} width="600" height="600" class="w-full h-full object-contain"></canvas>
 	<div class="absolute bottom-4 left-0 w-full text-center opacity-30 text-[10px] uppercase tracking-widest">
 		Space or Tap to Jump
 	</div>

@@ -16,7 +16,7 @@
 	let dx = 1;
 	let dy = 0;
 	let frameCount = 0;
-	let speed = 7; // frames per move
+	let speed = 10; // frames per move (higher is slower)
 
 	function update() {
 		frameCount++;
@@ -126,8 +126,8 @@
 	});
 </script>
 
-<div class="cyber-snake-container glass-card overflow-hidden border-4 border-white/5">
-	<canvas bind:this={canvas} width="400" height="400"></canvas>
+<div class="cyber-snake-container glass-card overflow-hidden border-4 border-white/5 w-full max-w-[400px] aspect-square mx-auto relative bg-[#0a0a0c]">
+	<canvas bind:this={canvas} width="400" height="400" class="w-full h-full object-contain"></canvas>
 	<div class="absolute bottom-4 left-0 w-full text-center opacity-30 text-[10px] uppercase tracking-widest">
 		Use Arrows to Navigate
 	</div>

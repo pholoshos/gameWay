@@ -13,7 +13,7 @@
 	// Game Constants
 	const GRAVITY = 0.25;
 	const JUMP = -4.5;
-	const PIPE_SPEED = 2.5;
+	const PIPE_SPEED = 1.8;
 	const PIPE_SPAWN_RATE = 100; // frames
 	const BIRD_SIZE = 30;
 
@@ -43,7 +43,7 @@
 
 		// Spawn Pipes
 		if (frameCount % PIPE_SPAWN_RATE === 0) {
-			const gap = 150;
+			const gap = 200;
 			const minHeight = 50;
 			const maxHeight = canvas.height - gap - minHeight;
 			const height = Math.floor(Math.random() * (maxHeight - minHeight + 1) + minHeight);
@@ -164,8 +164,8 @@
 	});
 </script>
 
-<div class="game-container glass-card">
-	<canvas bind:this={canvas} width="400" height="600"></canvas>
+<div class="game-container glass-card w-full max-w-[400px] aspect-[2/3] mx-auto overflow-hidden relative border-4 border-white/5">
+	<canvas bind:this={canvas} width="400" height="600" class="w-full h-full object-contain"></canvas>
 </div>
 
 <style>

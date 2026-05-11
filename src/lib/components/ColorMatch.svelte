@@ -4,7 +4,7 @@
 	let { onGameOver } = $props();
 
 	let score = $state(0);
-	let timeLeft = $state(30);
+	let timeLeft = $state(45);
 	let targetColor = $state('');
 	let options = $state([]);
 	let timer;
@@ -51,14 +51,14 @@
 	onDestroy(() => clearInterval(timer));
 </script>
 
-<div class="color-match-container glass-card p-12 text-center max-w-lg w-full mx-auto border border-white/10 rounded-[2.5rem] shadow-2xl">
+<div class="color-match-container glass-card p-6 sm:p-12 text-center max-w-lg w-full mx-auto border border-white/10 rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl">
 	<div class="flex justify-between mb-8 opacity-50 text-xs uppercase tracking-widest font-bold">
 		<span>Time: {timeLeft}s</span>
 		<span>Score: {score}</span>
 	</div>
 
-	<h2 class="text-slate-500 text-sm uppercase tracking-[0.3em] mb-4">Click the color named:</h2>
-	<h1 class="text-5xl font-black mb-12 tracking-tight">{targetColor}</h1>
+	<h2 class="text-slate-500 text-[10px] sm:text-sm uppercase tracking-[0.3em] mb-4">Click the color named:</h2>
+	<h1 class="text-3xl sm:text-5xl font-black mb-8 sm:mb-12 tracking-tight">{targetColor}</h1>
 
 	<div class="grid grid-cols-2 gap-6">
 		{#each options as color}
