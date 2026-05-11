@@ -7,6 +7,7 @@
 	import SpeedRacer from './SpeedRacer.svelte';
 	import CyberSnake from './CyberSnake.svelte';
 	import StarShooter from './StarShooter.svelte';
+	import GameIcon from './GameIcon.svelte';
 
 	let user = $state(null);
 
@@ -28,11 +29,11 @@
 	let winner = $state(null);
 
 	const games = [
-		{ id: 'flappy', name: 'Flappy Challenge', icon: '🐦', fee: 10, prize: 18, desc: 'Highest score wins!' },
-		{ id: 'memory', name: 'Memory Match', icon: '🧩', fee: 15, prize: 27, desc: 'Match pairs fast!' },
-		{ id: 'speed', name: 'Speed Racer', icon: '🏎️', fee: 12, prize: 22, desc: 'Dodge the blocks!' },
-		{ id: 'snake', name: 'Cyber Snake', icon: '🐍', fee: 8, prize: 14, desc: 'Grow your empire.' },
-		{ id: 'stars', name: 'Star Shooter', icon: '🚀', fee: 20, prize: 35, desc: 'Defend the galaxy!' }
+		{ id: 'flappy', name: 'Flappy Challenge', icon: 'flappy', fee: 10, prize: 18, desc: 'Highest score wins!' },
+		{ id: 'memory', name: 'Memory Match', icon: 'memory', fee: 15, prize: 27, desc: 'Match pairs fast!' },
+		{ id: 'speed', name: 'Speed Racer', icon: 'speed', fee: 12, prize: 22, desc: 'Dodge the blocks!' },
+		{ id: 'snake', name: 'Cyber Snake', icon: 'snake', fee: 8, prize: 14, desc: 'Grow your empire.' },
+		{ id: 'stars', name: 'Star Shooter', icon: 'stars', fee: 20, prize: 35, desc: 'Defend the galaxy!' }
 	];
 
 	const avatars = [
@@ -126,7 +127,9 @@
 									prizePool = game.prize;
 								}}
 							>
-								<div class="game-icon text-3xl">{game.icon}</div>
+								<div class="game-icon-wrapper w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-violet-400">
+									<GameIcon type={game.icon} class="w-6 h-6" />
+								</div>
 								<div class="game-info text-left">
 									<div class="font-bold">{game.name}</div>
 									<div class="text-xs text-slate-500">{game.desc}</div>
