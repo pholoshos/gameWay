@@ -1,10 +1,19 @@
 <script>
 	import { onMount } from 'svelte';
+	import { auth } from '$lib/authStore';
+	import { goto } from '$app/navigation';
 	import FlappyBird from './FlappyBird.svelte';
 	import MemoryMatch from './MemoryMatch.svelte';
 	import SpeedRacer from './SpeedRacer.svelte';
 
-	let { userMoney = 100 } = $props();
+	let user = $state(null);
+
+	onMount(() => {
+		const unsubscribe = auth.subscribe(val => {
+			user = val;
+		});
+		return unsubscribe;
+	});
 
 	let lobbyState = $state('menu'); // menu, searching, waiting, playing, results
 	let selectedGame = $state('flappy'); // flappy, memory, speed
@@ -63,10 +72,10 @@
 		
 		if (currentScore > opponentScore) {
 			winner = 'You';
-			userMoney += prizePool;
+			auth.updateBalance(user.balance + prizePool);
 		} else if (currentScore < opponentScore) {
 			winner = 'DarkKnight99';
-			userMoney -= entryFee;
+			auth.updateBalance(user.balance - entryFee);
 		} else {
 			winner = 'Draw';
 		}
@@ -83,9 +92,16 @@
 <div class="lobby-wrapper max-w-6xl mx-auto p-8 w-full">
 	<header class="lobby-header flex justify-between items-center mb-12">
 		<div class="logo text-3xl font-extrabold tracking-tight">game<span class="gradient-text">Way</span></div>
-		<div class="wallet glass-card px-6 py-2 flex items-center gap-4 rounded-2xl">
-			<span class="wallet-label text-sm text-slate-400 font-medium">Balance:</span>
-			<span class="wallet-amount text-emerald-400 font-bold text-xl">${userMoney}</span>
+		<div class="flex items-center gap-6">
+			<div class="user-profile flex items-center gap-3">
+				<img src={user?.avatar} alt="" class="w-10 h-10 rounded-full border border-white/20" />
+				<span class="font-bold text-sm hidden md:block">{user?.username}</span>
+			</div>
+			<div class="wallet glass-card px-6 py-2 flex items-center gap-4 rounded-2xl">
+				<span class="wallet-label text-sm text-slate-400 font-medium">Balance:</span>
+				<span class="wallet-amount text-emerald-400 font-bold text-xl">${user?.balance || 0}</span>
+			</div>
+			<button class="btn-secondary px-4 py-2 text-xs" onclick={() => auth.logout()}>Logout</button>
 		</div>
 	</header>
 
