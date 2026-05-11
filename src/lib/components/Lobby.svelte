@@ -5,6 +5,8 @@
 	import FlappyBird from './FlappyBird.svelte';
 	import MemoryMatch from './MemoryMatch.svelte';
 	import SpeedRacer from './SpeedRacer.svelte';
+	import CyberSnake from './CyberSnake.svelte';
+	import StarShooter from './StarShooter.svelte';
 
 	let user = $state(null);
 
@@ -28,7 +30,9 @@
 	const games = [
 		{ id: 'flappy', name: 'Flappy Challenge', icon: '🐦', fee: 10, prize: 18, desc: 'Highest score wins!' },
 		{ id: 'memory', name: 'Memory Match', icon: '🧩', fee: 15, prize: 27, desc: 'Match pairs fast!' },
-		{ id: 'speed', name: 'Speed Racer', icon: '🏎️', fee: 12, prize: 22, desc: 'Dodge the blocks!' }
+		{ id: 'speed', name: 'Speed Racer', icon: '🏎️', fee: 12, prize: 22, desc: 'Dodge the blocks!' },
+		{ id: 'snake', name: 'Cyber Snake', icon: '🐍', fee: 8, prize: 14, desc: 'Grow your empire.' },
+		{ id: 'stars', name: 'Star Shooter', icon: '🚀', fee: 20, prize: 35, desc: 'Defend the galaxy!' }
 	];
 
 	const avatars = [
@@ -182,6 +186,10 @@
 					<MemoryMatch onGameOver={handleGameOver} />
 				{:else if selectedGame === 'speed'}
 					<SpeedRacer onGameOver={handleGameOver} gameState="playing" />
+				{:else if selectedGame === 'snake'}
+					<CyberSnake onGameOver={handleGameOver} />
+				{:else if selectedGame === 'stars'}
+					<StarShooter onGameOver={handleGameOver} />
 				{/if}
 			</div>
 
