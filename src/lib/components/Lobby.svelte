@@ -7,6 +7,8 @@
 	import SpeedRacer from './SpeedRacer.svelte';
 	import CyberSnake from './CyberSnake.svelte';
 	import StarShooter from './StarShooter.svelte';
+	import GravityJump from './GravityJump.svelte';
+	import ColorMatch from './ColorMatch.svelte';
 	import GameIcon from './GameIcon.svelte';
 
 	let user = $state(null);
@@ -29,12 +31,26 @@
 	let winner = $state(null);
 
 	const games = [
-		{ id: 'flappy', name: 'Flappy Challenge', icon: 'flappy', fee: 10, prize: 18, desc: 'Highest score wins!' },
-		{ id: 'memory', name: 'Memory Match', icon: 'memory', fee: 15, prize: 27, desc: 'Match pairs fast!' },
-		{ id: 'speed', name: 'Speed Racer', icon: 'speed', fee: 12, prize: 22, desc: 'Dodge the blocks!' },
-		{ id: 'snake', name: 'Cyber Snake', icon: 'snake', fee: 8, prize: 14, desc: 'Grow your empire.' },
-		{ id: 'stars', name: 'Star Shooter', icon: 'stars', fee: 20, prize: 35, desc: 'Defend the galaxy!' }
+		{ id: 'flappy', name: 'Flappy Challenge', icon: 'flappy', fee: 10, prize: 18, desc: 'Highest score wins!', category: 'Action' },
+		{ id: 'memory', name: 'Memory Match', icon: 'memory', fee: 15, prize: 27, desc: 'Match pairs fast!', category: 'Puzzle' },
+		{ id: 'speed', name: 'Speed Racer', icon: 'speed', fee: 12, prize: 22, desc: 'Dodge the blocks!', category: 'Racing' },
+		{ id: 'snake', name: 'Cyber Snake', icon: 'snake', fee: 8, prize: 14, desc: 'Grow your empire.', category: 'Action' },
+		{ id: 'stars', name: 'Star Shooter', icon: 'stars', fee: 20, prize: 35, desc: 'Defend the galaxy!', category: 'Action' },
+		{ id: 'jump', name: 'Gravity Jump', icon: 'jump', fee: 10, prize: 18, desc: 'Don\'t look down.', category: 'Arcade' },
+		{ id: 'color', name: 'Color Match', icon: 'color', fee: 5, prize: 9, desc: 'Fastest eyes wins!', category: 'Puzzle' }
 	];
+
+	let searchQuery = $state('');
+	let selectedCategory = $state('All');
+	const categories = ['All', 'Action', 'Puzzle', 'Racing', 'Arcade'];
+
+	const filteredGames = $derived(
+		games.filter(game => {
+			const matchesSearch = game.name.toLowerCase().includes(searchQuery.toLowerCase());
+			const matchesCategory = selectedCategory === 'All' || game.category === selectedCategory;
+			return matchesSearch && matchesCategory;
+		})
+	);
 
 	const avatars = [
 		'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
@@ -94,7 +110,7 @@
 	}
 </script>
 
-<div class="lobby-wrapper max-w-6xl mx-auto p-8 w-full">
+<div class="lobby-wrapper mx-auto p-8 w-full">
 	<header class="lobby-header flex justify-between items-center mb-12">
 		<div class="logo text-3xl font-extrabold tracking-tight">game<span class="gradient-text">Way</span></div>
 		<div class="flex items-center gap-6">
@@ -110,40 +126,79 @@
 		</div>
 	</header>
 
-	<main class="lobby-content">
+	<main class="lobby-content w-full flex justify-center">
 		{#if lobbyState === 'menu'}
-			<div class="menu-view animate-fade-in flex justify-center">
-				<div class="hero-card glass-card p-12 text-center max-w-md w-full border border-white/10 rounded-[2rem] shadow-2xl">
-					<h2 class="text-4xl font-bold mb-4">Select Game</h2>
-					<p class="text-slate-400 mb-8">Skill-based wagering. Choose your arena.</p>
+			<div class="menu-view animate-fade-in w-full flex justify-center">
+				<div class="hero-card glass-card p-10 text-center max-w-[1400px] w-full border border-white/10 rounded-[3rem] shadow-2xl">
+					<div class="mb-10">
+						<h2 class="text-4xl font-black mb-2 tracking-tight">The Arena</h2>
+						<p class="text-slate-400">Select a challenge and prove your skills.</p>
+					</div>
 					
-					<div class="game-selector grid grid-cols-1 gap-4 mb-8">
-						{#each games as game}
+					<!-- Search & Filters -->
+					<div class="filters flex flex-col md:flex-row gap-4 mb-8">
+						<div class="search-box relative flex-1">
+							<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">🔍</span>
+							<input 
+								type="text" 
+								bind:value={searchQuery}
+								placeholder="Search games..." 
+								class="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-3 text-sm focus:outline-none focus:border-violet-500 transition-all"
+							/>
+						</div>
+						<div class="category-tabs flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+							{#each categories as category}
+								<button 
+									class="px-5 py-2 rounded-xl text-sm font-bold transition-all border {selectedCategory === category ? 'bg-violet-500 border-violet-500 text-white shadow-lg shadow-violet-500/20' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}"
+									onclick={() => selectedCategory = category}
+								>
+									{category}
+								</button>
+							{/each}
+						</div>
+					</div>
+
+					<!-- Game Grid -->
+					<div class="game-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-8 mb-10 max-h-[700px] overflow-y-auto pr-2 custom-scrollbar">
+						{#each filteredGames as game}
 							<button 
-								class="game-option p-4 rounded-2xl border transition-all flex items-center gap-4 {selectedGame === game.id ? 'border-violet-500 bg-violet-500/10 shadow-[0_0_15px_rgba(124,58,237,0.2)]' : 'border-white/5 bg-white/5 hover:border-white/20'}"
+								class="game-card group p-6 rounded-[2rem] border transition-all relative flex flex-col items-center text-center min-w-[280px] {selectedGame === game.id ? 'border-violet-500 bg-violet-500/10 shadow-[0_0_20px_rgba(124,58,237,0.2)]' : 'border-white/5 bg-white/5 hover:border-white/20'}"
 								onclick={() => {
 									selectedGame = game.id;
 									entryFee = game.fee;
 									prizePool = game.prize;
 								}}
 							>
-								<div class="game-icon-wrapper w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-violet-400">
-									<GameIcon type={game.icon} class="w-6 h-6" />
+								<div class="category-badge absolute top-4 right-4 text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/5 rounded-lg text-slate-500">
+									{game.category}
 								</div>
-								<div class="game-info text-left">
-									<div class="font-bold">{game.name}</div>
-									<div class="text-xs text-slate-500">{game.desc}</div>
+								
+								<div class="game-icon-wrapper w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center text-violet-400 mb-4 group-hover:scale-110 transition-transform">
+									<GameIcon type={game.icon} class="w-8 h-8" />
 								</div>
-								<div class="game-price ml-auto text-right">
-									<div class="text-xs uppercase text-slate-500">Fee</div>
-									<div class="font-bold text-violet-400">${game.fee}</div>
+								
+								<h3 class="font-bold text-lg mb-1">{game.name}</h3>
+								<p class="text-xs text-slate-500 mb-6">{game.desc}</p>
+								
+								<div class="mt-auto w-full flex justify-between items-center pt-4 border-t border-white/5">
+									<div class="text-left">
+										<div class="text-[10px] uppercase text-slate-500 font-bold">Stakes</div>
+										<div class="font-black text-emerald-400">${game.prize}</div>
+									</div>
+									<div class="px-3 py-1 bg-violet-500/10 rounded-lg text-xs font-bold text-violet-400">
+										${game.fee} Fee
+									</div>
 								</div>
 							</button>
 						{/each}
 					</div>
 
-					<button class="btn-primary w-full py-4 rounded-xl text-lg font-bold shadow-[0_0_20px_rgba(124,58,237,0.4)] mb-6" onclick={startSearch}>
-						Find Challenge
+					<button 
+						class="btn-primary w-full py-5 rounded-2xl text-xl font-black shadow-[0_10px_30px_rgba(124,58,237,0.4)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:grayscale" 
+						onclick={startSearch}
+						disabled={!selectedGame}
+					>
+						Enter Competition
 					</button>
 				</div>
 			</div>
@@ -193,6 +248,10 @@
 					<CyberSnake onGameOver={handleGameOver} />
 				{:else if selectedGame === 'stars'}
 					<StarShooter onGameOver={handleGameOver} />
+				{:else if selectedGame === 'jump'}
+					<GravityJump onGameOver={handleGameOver} />
+				{:else if selectedGame === 'color'}
+					<ColorMatch onGameOver={handleGameOver} />
 				{/if}
 			</div>
 
@@ -230,9 +289,9 @@
 
 <style>
 	.lobby-wrapper {
-		max-width: 1200px;
+		max-width: 1600px;
 		margin: 0 auto;
-		padding: 2rem;
+		padding: 4rem 2rem;
 		width: 100%;
 	}
 
@@ -264,7 +323,6 @@
 	.hero-card {
 		padding: 3rem;
 		text-align: center;
-		max-width: 500px;
 		margin: 0 auto;
 	}
 
