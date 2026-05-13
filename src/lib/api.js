@@ -24,6 +24,10 @@ async function request(path, method = 'GET', body = null) {
 }
 
 export const api = {
+    // Auth
+    login: (username, password) => request('/login', 'POST', { username, password }),
+    register: (data) => request('/register', 'POST', data),
+
     // Profile
     getProfile: () => request('/profile'),
     updateProfile: (data) => request('/profile', 'PUT', data),

@@ -1,52 +1,51 @@
 import { writable } from 'svelte/store';
 import { api } from './api';
+import { goto } from '$app/navigation';
 
 const createUserStore = () => {
 	const { subscribe, set, update } = writable(null);
 
 	return {
 		subscribe,
-		login: (email, password) => {
-			// Mock login
-			const user = {
-				email,
-				username: email.split('@')[0],
-				balance: 100,
-				avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + email
-			};
-			localStorage.setItem('user', JSON.stringify(user));
-			set(user);
-			return true;
+		login: async (username, password) => {
+			try {
+				const response = await api.login(username, password);
+				localStorage.setItem('user', JSON.stringify(response));
+				set(response.user);
+				return true;
+			} catch (error) {
+				console.error("Login failed:", error);
+				throw error;
+			}
 		},
-		register: (email, username, password) => {
-			// Mock register
-			const user = {
-				email,
-				username,
-				balance: 100,
-				avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + username
-			};
-			localStorage.setItem('user', JSON.stringify(user));
-			set(user);
-			return true;
+		register: async (email, username, password, firstName, lastName) => {
+			try {
+				await api.register({ email, username, password, firstName, lastName });
+				return true;
+			} catch (error) {
+				console.error("Registration failed:", error);
+				throw error;
+			}
 		},
 		logout: () => {
 			localStorage.removeItem('user');
 			set(null);
+			goto('/login');
 		},
 		init: () => {
 			const savedUser = localStorage.getItem('user');
 			if (savedUser) {
-				set(JSON.parse(savedUser));
+				const parsed = JSON.parse(savedUser);
+				set(parsed.user);
 			}
 		},
 		updateBalance: async (newBalance) => {
-			// In a real app, you'd probably just call sync() after a transaction
-			// but for now let's keep the immediate update feel
 			update(user => {
 				if (user) {
 					const updated = { ...user, balance: newBalance };
-					localStorage.setItem('user', JSON.stringify(updated));
+					// Syncing local storage for persistence between syncs
+					const fullUser = JSON.parse(localStorage.getItem('user'));
+					localStorage.setItem('user', JSON.stringify({ ...fullUser, user: updated }));
 					return updated;
 				}
 				return user;
@@ -57,7 +56,8 @@ const createUserStore = () => {
 				const updatedProfile = await api.updateProfile({ username, avatar });
 				update(user => {
 					const updated = { ...user, ...updatedProfile };
-					localStorage.setItem('user', JSON.stringify(updated));
+					const fullUser = JSON.parse(localStorage.getItem('user'));
+					localStorage.setItem('user', JSON.stringify({ ...fullUser, user: updated }));
 					return updated;
 				});
 			} catch (error) {
@@ -70,7 +70,8 @@ const createUserStore = () => {
 				const { balance } = await api.getBalance();
 				update(user => {
 					const updated = { ...user, ...profile, balance };
-					localStorage.setItem('user', JSON.stringify(updated));
+					const fullUser = JSON.parse(localStorage.getItem('user'));
+					localStorage.setItem('user', JSON.stringify({ ...fullUser, user: updated }));
 					return updated;
 				});
 			} catch (error) {
