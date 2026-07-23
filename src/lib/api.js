@@ -23,10 +23,34 @@ async function request(path, method = 'GET', body = null) {
     return response.json();
 }
 
+const AUTH_URL = 'http://localhost:3000/auth';
+
 export const api = {
     // Auth
-    login: (username, password) => request('/login', 'POST', { username, password }),
-    register: (data) => request('/register', 'POST', data),
+    login: async (username, password) => {
+        const res = await fetch(`${AUTH_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, app: 'gameWay' })
+        });
+        if (!res.ok) {
+            const error = await res.json().catch(() => res.text());
+            throw new Error(error.message || error || 'Login failed');
+        }
+        return res.json();
+    },
+    register: async (data) => {
+        const res = await fetch(`${AUTH_URL}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...data, app: 'gameWay' })
+        });
+        if (!res.ok) {
+            const error = await res.json().catch(() => res.text());
+            throw new Error(error.message || error || 'Registration failed');
+        }
+        return res.json();
+    },
 
     // Profile
     getProfile: () => request('/profile'),
@@ -35,9 +59,12 @@ export const api = {
     // Wallet
     getBalance: () => request('/wallet/balance'),
     deposit: (amount) => request('/wallet/deposit', 'POST', { amount }),
+    withdraw: (amount) => request('/wallet/withdraw', 'POST', { amount }),
 
-    // Matches
+    // Matches / Challenges
+    createChallenge: (gameId, wager) => request('/challenges', 'POST', { gameId, wager }),
+    acceptChallenge: (challengeId) => request(`/challenges/${challengeId}/accept`, 'POST'),
     joinMatch: (data) => request('/matches/join', 'POST', data),
-    completeMatch: (data) => request('/matches/complete', 'POST', data),
+    completeMatch: (data) => request('/matches/complete', 'POST', data), // Submit score/winner
     getHistory: () => request('/matches/history')
 };

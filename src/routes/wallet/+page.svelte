@@ -1,125 +1,187 @@
 <script>
+	import { onMount } from 'svelte';
 	import { auth } from '$lib/authStore';
-	let user = $state(null);
-	let amount = $state(10);
-	let loading = $state(false);
-	let success = $state(false);
+	import { api } from '$lib/api';
+	import { goto } from '$app/navigation';
 
-	$effect(() => {
-		const unsubscribe = auth.subscribe(v => user = v);
+	let user = $state(null);
+	let depositAmount = $state('');
+	let withdrawAmount = $state('');
+	let activeTab = $state('deposit');
+	let isProcessing = $state(false);
+
+	onMount(() => {
+		const unsubscribe = auth.subscribe(val => {
+			user = val;
+		});
+		
+		if (!user) {
+			goto('/login');
+		}
+
 		return unsubscribe;
 	});
 
-	async function addFunds() {
-		if (amount <= 0) return;
-		loading = true;
-		// Simulate payment delay
-		await new Promise(r => setTimeout(r, 1500));
-		auth.updateBalance((user.balance || 0) + amount);
-		loading = false;
-		success = true;
-		setTimeout(() => success = false, 3000);
+	async function handleTransaction(type) {
+		const amount = type === 'deposit' ? parseFloat(depositAmount) : parseFloat(withdrawAmount);
+		if (!amount || amount <= 0) return;
+		if (type === 'withdraw' && amount > user.balance) {
+			alert('Insufficient funds');
+			return;
+		}
+
+		isProcessing = true;
+		
+		try {
+			let res;
+			if (type === 'deposit') {
+				res = await api.deposit(amount);
+				depositAmount = '';
+			} else {
+				res = await api.withdraw(amount);
+				withdrawAmount = '';
+			}
+			
+			// Update the local auth store with the new balance from the server
+			if (res && res.balance !== undefined) {
+				await auth.updateBalance(res.balance);
+			}
+			
+			alert(`Successfully ${type === 'deposit' ? 'deposited' : 'withdrew'} $${amount.toFixed(2)}`);
+		} catch (error) {
+			console.error(`Error during ${type}:`, error);
+			alert(`Failed to complete transaction: ${error.message || 'Unknown error'}`);
+		} finally {
+			isProcessing = false;
+		}
 	}
 </script>
 
 <svelte:head>
-	<title>Wallet | gameWay</title>
+	<title>Wallet | GameWay</title>
 </svelte:head>
 
-<div class="wallet-page p-8 max-w-4xl mx-auto w-full animate-fade-in">
-	<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-		<!-- Balance Card -->
-		<div class="glass-card p-10 flex flex-col justify-center items-center text-center border border-white/10 rounded-[3rem] shadow-2xl relative overflow-hidden">
-			<div class="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
-			<span class="text-slate-500 uppercase tracking-widest text-xs font-bold mb-4">Available Balance</span>
-			<h1 class="text-7xl font-black text-emerald-400 mb-2">${user?.balance || 0}</h1>
-			<p class="text-slate-400 text-sm">Ready for the Arena</p>
+{#if user}
+<div class="min-h-screen bg-[#0B0F19] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 text-slate-200">
+	<div class="max-w-xl mx-auto">
+		
+		<div class="mb-8 flex items-center justify-between">
+			<h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Your Wallet</h1>
+			<button onclick={() => goto('/')} class="text-sm font-bold tracking-widest uppercase text-slate-500 hover:text-cyan-400 transition-colors cursor-pointer">
+				Return
+			</button>
 		</div>
 
-		<!-- Add Funds Card -->
-		<div class="glass-card p-10 border border-white/10 rounded-[3rem] shadow-2xl">
-			<h2 class="text-2xl font-black mb-6">Add Funds</h2>
-			
-			<div class="space-y-6">
-				<div class="amount-selector grid grid-cols-3 gap-3">
-					{#each [10, 25, 50, 100, 250, 500] as val}
-						<button 
-							class="py-3 rounded-xl border font-bold transition-all {amount === val ? 'bg-violet-500 border-violet-500 shadow-lg shadow-violet-500/20' : 'bg-white/5 border-white/10 hover:border-white/20 text-slate-400'}"
-							onclick={() => amount = val}
-						>
-							${val}
-						</button>
-					{/each}
-				</div>
+		<!-- Balance Area -->
+		<div class="mb-10 text-center">
+			<p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Available Balance</p>
+			<div class="text-5xl sm:text-6xl font-black text-white tracking-tighter">
+				<span class="text-emerald-400">$</span>{parseFloat(user.balance || 0).toFixed(2)}
+			</div>
+		</div>
 
-				<div class="custom-amount">
-					<label class="block text-xs uppercase text-slate-500 font-bold mb-2">Custom Amount</label>
-					<div class="relative">
-						<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">$</span>
-						<input 
-							type="number" 
-							bind:value={amount}
-							class="w-full bg-white/5 border border-white/10 rounded-2xl pl-8 pr-4 py-4 text-xl font-black focus:outline-none focus:border-violet-500 transition-all"
-						/>
-					</div>
-				</div>
+		<!-- Main Card -->
+		<div class="bg-slate-900/80 border border-slate-800 p-6 sm:p-8 relative">
+			<!-- Subtle corner accents -->
+			<div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-500"></div>
+			<div class="absolute top-0 right-0 w-2 h-2 border-t border-r border-cyan-500"></div>
+			<div class="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-cyan-500"></div>
+			<div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-cyan-500"></div>
 
+			<!-- Tabs -->
+			<div class="flex mb-8 border-b border-slate-800">
 				<button 
-					class="btn-primary w-full py-5 rounded-2xl text-xl font-black shadow-[0_10px_30px_rgba(124,58,237,0.4)] transition-all hover:scale-[1.02] disabled:opacity-50 flex items-center justify-center gap-3"
-					onclick={addFunds}
-					disabled={loading || amount <= 0}
+					class="flex-1 pb-4 text-center font-bold text-sm sm:text-base uppercase tracking-wider transition-colors {activeTab === 'deposit' ? 'text-cyan-400 border-b-2 border-cyan-400' : 'text-slate-500 hover:text-slate-300'} cursor-pointer"
+					onclick={() => activeTab = 'deposit'}
 				>
-					{#if loading}
-						<div class="loader-sm"></div>
-						Processing...
-					{:else if success}
-						<span class="text-emerald-400">✓ Funds Added</span>
-					{:else}
-						Deposit Funds
-					{/if}
+					Deposit
+				</button>
+				<button 
+					class="flex-1 pb-4 text-center font-bold text-sm sm:text-base uppercase tracking-wider transition-colors {activeTab === 'withdraw' ? 'text-cyan-400 border-b-2 border-cyan-400' : 'text-slate-500 hover:text-slate-300'} cursor-pointer"
+					onclick={() => activeTab = 'withdraw'}
+				>
+					Withdraw
 				</button>
 			</div>
-		</div>
-	</div>
 
-	<!-- Transaction History (Mock) -->
-	<div class="mt-12">
-		<h2 class="text-xl font-black mb-6 px-4">Recent Activity</h2>
-		<div class="glass-card overflow-hidden border border-white/10 rounded-[2rem]">
-			<div class="divide-y divide-white/5">
-				<div class="p-4 flex justify-between items-center bg-white/5">
-					<div class="flex items-center gap-4">
-						<div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400">↓</div>
+			<div>
+				{#if activeTab === 'deposit'}
+					<div class="space-y-6">
 						<div>
-							<div class="font-bold">Deposit</div>
-							<div class="text-xs text-slate-500">Today, 2:45 PM</div>
+							<label for="deposit-amount" class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Amount to Deposit (USD)</label>
+							<div class="relative">
+								<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+									<span class="text-slate-400 font-bold">$</span>
+								</div>
+								<input 
+									type="number" 
+									id="deposit-amount" 
+									bind:value={depositAmount} 
+									placeholder="0.00"
+									min="1"
+									class="block w-full pl-8 pr-4 py-4 bg-slate-950 border border-slate-800 text-white text-xl focus:ring-0 focus:border-cyan-500 outline-none transition-colors"
+								/>
+							</div>
 						</div>
+						
+						<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+							<button onclick={() => depositAmount = 10} class="py-3 border border-slate-800 text-slate-400 font-bold hover:bg-slate-800 hover:text-white transition-colors cursor-pointer">$10</button>
+							<button onclick={() => depositAmount = 25} class="py-3 border border-slate-800 text-slate-400 font-bold hover:bg-slate-800 hover:text-white transition-colors cursor-pointer">$25</button>
+							<button onclick={() => depositAmount = 50} class="py-3 border border-slate-800 text-slate-400 font-bold hover:bg-slate-800 hover:text-white transition-colors cursor-pointer">$50</button>
+							<button onclick={() => depositAmount = 100} class="py-3 border border-slate-800 text-slate-400 font-bold hover:bg-slate-800 hover:text-white transition-colors cursor-pointer">$100</button>
+						</div>
+
+						<button 
+							onclick={() => handleTransaction('deposit')}
+							disabled={isProcessing || !depositAmount || depositAmount <= 0}
+							class="w-full mt-6 py-4 bg-cyan-500 text-slate-900 font-black text-sm uppercase tracking-widest hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+						>
+							{isProcessing ? 'Processing...' : 'Confirm Deposit'}
+						</button>
 					</div>
-					<div class="font-black text-emerald-400">+$50.00</div>
-				</div>
-				<div class="p-4 flex justify-between items-center">
-					<div class="flex items-center gap-4">
-						<div class="w-10 h-10 rounded-full bg-violet-500/10 flex items-center justify-center text-violet-400">↑</div>
+				{:else}
+					<div class="space-y-6">
 						<div>
-							<div class="font-bold">Arena Entry - Flappy Challenge</div>
-							<div class="text-xs text-slate-500">Yesterday, 10:12 AM</div>
+							<label for="withdraw-amount" class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Amount to Withdraw (USD)</label>
+							<div class="relative">
+								<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+									<span class="text-slate-400 font-bold">$</span>
+								</div>
+								<input 
+									type="number" 
+									id="withdraw-amount" 
+									bind:value={withdrawAmount} 
+									placeholder="0.00"
+									max={user.balance}
+									min="1"
+									class="block w-full pl-8 pr-4 py-4 bg-slate-950 border border-slate-800 text-white text-xl focus:ring-0 focus:border-cyan-500 outline-none transition-colors"
+								/>
+							</div>
+							<div class="flex justify-between mt-3 text-xs font-bold tracking-widest uppercase">
+								<span class="text-slate-500">Available: <span class="text-emerald-400">${parseFloat(user.balance || 0).toFixed(2)}</span></span>
+								<button onclick={() => withdrawAmount = user.balance} class="text-cyan-400 hover:text-cyan-300 cursor-pointer">Max out</button>
+							</div>
 						</div>
+
+						<button 
+							onclick={() => handleTransaction('withdraw')}
+							disabled={isProcessing || !withdrawAmount || withdrawAmount <= 0 || withdrawAmount > user.balance}
+							class="w-full mt-6 py-4 border-2 border-slate-700 text-slate-300 font-black text-sm uppercase tracking-widest hover:bg-slate-800 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+						>
+							{isProcessing ? 'Processing...' : 'Confirm Withdrawal'}
+						</button>
 					</div>
-					<div class="font-black text-rose-400">-$10.00</div>
-				</div>
+				{/if}
 			</div>
 		</div>
+
 	</div>
 </div>
+{/if}
 
 <style>
-	.loader-sm {
-		width: 20px;
-		height: 20px;
-		border: 2px solid rgba(255,255,255,0.2);
-		border-top-color: white;
-		border-radius: 50%;
-		animation: spin 0.8s linear infinite;
+	:global(body) {
+		background-color: #0B0F19;
+		color: #e2e8f0;
 	}
-	@keyframes spin { to { transform: rotate(360deg); } }
 </style>

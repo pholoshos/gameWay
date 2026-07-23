@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../chillout-express-api"
+		}
+	],
+	"settings": {}
+}

@@ -1,53 +1,58 @@
 <script>
+	import { goto } from '$app/navigation';
 	import { auth } from '$lib/authStore';
-	import { page } from '$app/state';
 
 	let user = $state(null);
 
 	$effect(() => {
-		const unsubscribe = auth.subscribe(v => user = v);
+		const unsubscribe = auth.subscribe(val => {
+			user = val;
+		});
 		return unsubscribe;
 	});
 </script>
 
-<header class="navbar-container w-full flex justify-center py-6 px-4 sm:px-8 z-50">
-	<div class="max-w-[1600px] w-full flex flex-col sm:flex-row justify-between items-center gap-6">
-		<a href="/" class="logo text-2xl sm:text-3xl font-extrabold tracking-tight hover:opacity-80 transition-opacity">
-			game<span class="gradient-text">Way</span>
-		</a>
-
-		{#if user}
-			<nav class="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 w-full sm:w-auto">
-				<div class="nav-links flex items-center gap-6 text-sm font-bold uppercase tracking-widest text-slate-400">
-					<a href="/" class="hover:text-white transition-colors {page.url.pathname === '/' ? 'text-white' : ''}">Arena</a>
-					<a href="/wallet" class="hover:text-white transition-colors {page.url.pathname === '/wallet' ? 'text-white' : ''}">Wallet</a>
-					<a href="/profile" class="hover:text-white transition-colors {page.url.pathname === '/profile' ? 'text-white' : ''}">Profile</a>
+<!-- Header/Navigation -->
+<div class="sticky top-0 z-40 bg-white border-b border-gray-200">
+	<div class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+		<button 
+			class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+			onclick={() => goto('/')}
+			aria-label="Home"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" class="inline w-6 h-6 mr-1 -mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+			Predict
+		</button>
+		<div class="flex items-center gap-4">
+			{#if user}
+				<div class="text-right hidden md:block">
+					<p class="text-xs text-gray-500">Balance</p>
+					<p class="font-bold text-blue-600">$2,450.50</p>
 				</div>
-
-				<div class="flex items-center gap-4 w-full sm:w-auto">
-					<a href="/wallet" class="wallet glass-card px-6 py-2 flex items-center gap-4 rounded-2xl w-full sm:w-auto justify-center hover:border-violet-500 transition-colors">
-						<span class="wallet-label text-xs text-slate-400 font-medium">Balance:</span>
-						<span class="wallet-amount text-emerald-400 font-bold text-lg sm:text-xl">${user.balance || 0}</span>
-					</a>
-					
-					<a href="/profile" class="user-profile flex items-center gap-3 bg-white/5 px-4 py-2 rounded-2xl w-full sm:w-auto justify-center hover:bg-white/10 transition-colors">
-						<img src={user.avatar} alt="" class="w-8 h-8 rounded-full border border-white/20" />
-						<span class="font-bold text-sm hidden lg:block">{user.username}</span>
-					</a>
-					
-					<button class="btn-secondary px-4 py-2 text-xs w-full sm:w-auto" onclick={() => auth.logout()}>Logout</button>
-				</div>
-			</nav>
-		{/if}
+				<button 
+					class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold flex items-center justify-center hover:shadow-lg transition-shadow flex-shrink-0"
+					title={user.email || 'Profile'}
+					onclick={() => goto('/profile')}
+					aria-label={`User profile: ${user.email || 'User'}`}
+				>
+					{user.email?.charAt(0).toUpperCase() || 'U'}
+				</button>
+			{:else}
+				<button 
+					class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+					onclick={() => goto('/login')}
+					aria-label="Sign in to your account"
+				>
+					Sign In
+				</button>
+				<button 
+					class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+					onclick={() => goto('/signup')}
+					aria-label="Create a new account"
+				>
+					Sign Up
+				</button>
+			{/if}
+		</div>
 	</div>
-</header>
-
-<style>
-	.navbar-container {
-		position: sticky;
-		top: 0;
-		background: rgba(10, 10, 12, 0.8);
-		backdrop-filter: blur(20px);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-	}
-</style>
+</div>

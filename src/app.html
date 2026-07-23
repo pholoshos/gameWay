@@ -5,6 +5,34 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			tailwind.config = {
+				theme: {
+					extend: {
+						colors: {
+							'primary': '#00d4ff',
+							'primary-glow': 'rgba(0, 212, 255, 0.5)',
+							'secondary': '#10b981',
+							'accent': '#f43f5e',
+							'success': '#10b981',
+							'danger': '#ef4444',
+							'text-main': '#f8fafc',
+							'text-muted': '#94a3b8',
+							'glass': 'rgba(255, 255, 255, 0.05)',
+							'glass-border': 'rgba(255, 255, 255, 0.1)',
+							'yes-color': '#10b981',
+							'no-color': '#ef4444',
+							'dark-bg': '#0f0f12',
+							'card-bg': 'rgba(255, 255, 255, 0.03)'
+						},
+						fontFamily: {
+							main: "'Outfit', sans-serif"
+						}
+					}
+				}
+			}
+		</script>
+		<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

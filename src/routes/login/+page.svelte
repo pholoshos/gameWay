@@ -6,15 +6,21 @@
 	let password = $state('');
 	let loading = $state(false);
 
+	let errorMsg = $state('');
+
 	async function handleSubmit(e) {
 		e.preventDefault();
 		loading = true;
+		errorMsg = '';
 		
-		// Artificial delay for feel
-		setTimeout(() => {
-			auth.login(email, password);
+		try {
+			await auth.login(email, password);
 			goto('/');
-		}, 1000);
+		} catch (err) {
+			errorMsg = err.message || 'Login failed';
+		} finally {
+			loading = false;
+		}
 	}
 </script>
 
@@ -24,6 +30,12 @@
 			<h1 class="text-3xl font-black mb-2">Welcome Back</h1>
 			<p class="text-slate-400">Enter your credentials to access the arena</p>
 		</div>
+
+		{#if errorMsg}
+			<div class="bg-red-500/20 border border-red-500/50 text-red-200 p-4 rounded-xl mb-6 text-sm text-center">
+				{errorMsg}
+			</div>
+		{/if}
 
 		<form onsubmit={handleSubmit} class="space-y-6">
 			<div class="form-group">

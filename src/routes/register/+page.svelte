@@ -5,16 +5,23 @@
 	let username = $state('');
 	let email = $state('');
 	let password = $state('');
+	let errorMsg = $state('');
 	let loading = $state(false);
 
 	async function handleSubmit(e) {
 		e.preventDefault();
 		loading = true;
+		errorMsg = '';
 		
-		setTimeout(() => {
-			auth.register(email, username, password);
+		try {
+			await auth.register(email, username, password, '', ''); // firstName/lastName empty for now
+			await auth.login(email, password); // auto login
 			goto('/');
-		}, 1000);
+		} catch (err) {
+			errorMsg = err.message || 'Registration failed';
+		} finally {
+			loading = false;
+		}
 	}
 </script>
 
@@ -24,6 +31,12 @@
 			<h1 class="text-3xl font-black mb-2">Create Account</h1>
 			<p class="text-slate-400">Join thousands of players in the skill arena</p>
 		</div>
+
+		{#if errorMsg}
+			<div class="bg-red-500/20 border border-red-500/50 text-red-200 p-4 rounded-xl mb-6 text-sm text-center">
+				{errorMsg}
+			</div>
+		{/if}
 
 		<form onsubmit={handleSubmit} class="space-y-6">
 			<div class="form-group">
