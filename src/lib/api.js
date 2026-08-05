@@ -23,7 +23,7 @@ async function request(path, method = 'GET', body = null) {
     return response.json();
 }
 
-const AUTH_URL = 'http://localhost:3000/auth';
+const AUTH_URL = 'http://localhost:3000/gameWay';
 
 export const api = {
     // Auth
