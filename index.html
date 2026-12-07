@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gameWay — story games, audiobooks and writing by pholoshos</title>
+  <meta name="description" content="A shelf for everything I write: playable story games, audiobooks and works in progress. Featuring The Redemption Error — Operation Second Draft and The Story of Small Myth." />
+  <link rel="stylesheet" href="css/hub.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0c11'/><text x='16' y='22' font-size='17' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23e4b56b'>g</text></svg>" />
+</head>
+<body>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="brand" href="./" id="brand"></a>
+      <nav>
+        <a href="#library">Library</a>
+        <a href="#about">About</a>
+        <a class="pill" id="repo-link" href="#" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="hero"></section>
+
+    <div class="wrap">
+      <div class="filters" id="filters"><span class="count" id="count"></span></div>
+      <h2 class="section" id="library">The library</h2>
+      <div class="grid" id="grid"></div>
+
+      <h2 class="section" id="about">About this shelf</h2>
+      <p class="blurb">
+        Everything here starts as a document — a novel, a story, a game design — and ends up somewhere
+        you can read it, listen to it, or walk around in it. No accounts, no launcher, no install:
+        titles run in the browser and the files live in this repository.
+      </p>
+      <p class="blurb">
+        To add a title, copy an entry in <code>js/catalog.js</code> and drop cover art in <code>assets/</code>.
+        Hosted by GitHub Pages from the <code>hub</code> branch.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Written and built by <span id="handle">@pholoshos</span>.</span>
+      <a class="fine" href="https://pholoshos.github.io/the-redemption-error/">The Redemption Error &rarr;</a>
+    </div>
+  </footer>
+
+  <script type="module" src="js/hub.js"></script>
+</body>
+</html>

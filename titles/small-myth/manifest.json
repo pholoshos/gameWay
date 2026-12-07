@@ -1,0 +1,109 @@
+{
+  "title": "The Story of Small Myth",
+  "chapters": [
+    {
+      "num": 1,
+      "title": "From the block",
+      "file": "01-from-the-block.mp3",
+      "duration": 166
+    },
+    {
+      "num": 2,
+      "title": "The Wrong Bunch",
+      "file": "02-the-wrong-bunch.mp3",
+      "duration": 196
+    },
+    {
+      "num": 3,
+      "title": "In the Moment",
+      "file": "03-in-the-moment.mp3",
+      "duration": 222
+    },
+    {
+      "num": 4,
+      "title": "Fast Lane Escape",
+      "file": "04-fast-lane-escape.mp3",
+      "duration": 200
+    },
+    {
+      "num": 5,
+      "title": "Yesterdays Dream",
+      "file": "05-yesterdays-dream.mp3",
+      "duration": 287
+    },
+    {
+      "num": 6,
+      "title": "Mama, About the Cash",
+      "file": "06-mama-about-the-cash.mp3",
+      "duration": 207
+    },
+    {
+      "num": 7,
+      "title": "Back to the Groove",
+      "file": "07-back-to-the-groove.mp3",
+      "duration": 189
+    },
+    {
+      "num": 8,
+      "title": "Cornered",
+      "file": "08-cornered.mp3",
+      "duration": 327
+    },
+    {
+      "num": 9,
+      "title": "The Morning After",
+      "file": "09-the-morning-after.mp3",
+      "duration": 204
+    },
+    {
+      "num": 10,
+      "title": "Mamas Got Company",
+      "file": "10-mamas-got-company.mp3",
+      "duration": 419
+    },
+    {
+      "num": 11,
+      "title": "The Offer",
+      "file": "11-the-offer.mp3",
+      "duration": 282
+    },
+    {
+      "num": 12,
+      "title": "Welcome to the Enterprise",
+      "file": "12-welcome-to-the-enterprise.mp3",
+      "duration": 244
+    },
+    {
+      "num": 13,
+      "title": "High Rollin",
+      "file": "13-high-rollin.mp3",
+      "duration": 264
+    },
+    {
+      "num": 14,
+      "title": "Small Myth",
+      "file": "14-small-myth.mp3",
+      "duration": 464
+    },
+    {
+      "num": 15,
+      "title": "The Protégé",
+      "file": "15-the-prote-ge.mp3",
+      "duration": 254
+    },
+    {
+      "num": 16,
+      "title": "The Impossible Heist",
+      "file": "16-the-impossible-heist.mp3",
+      "duration": 229
+    },
+    {
+      "num": 17,
+      "title": "Freedom Ride",
+      "file": "17-freedom-ride.mp3",
+      "duration": 250
+    }
+  ],
+  "totalBytes": 99688210,
+  "totalSeconds": 4404
+}

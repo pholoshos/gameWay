@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Story of Small Myth — audiobook</title>
+  <meta name="description" content="The Story of Small Myth, seventeen chapters, read end to end." />
+  <link rel="stylesheet" href="../../css/hub.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="brand" href="../../"><b>gameWay</b><span>Audio</span></a>
+      <nav>
+        <a href="../../">Library</a>
+        <a class="pill" href="https://github.com/pholoshos/gameWay" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kicker" style="margin-top:34px">Audiobook · 17 chapters</div>
+    <h1 style="font-size:clamp(28px,4vw,44px)">The Story of Small Myth<span class="sub">Read end to end. No account, no app.</span></h1>
+
+    <div class="player">
+      <div class="deck">
+        <div class="now" id="now-kicker">Now playing</div>
+        <h2 class="now-title" id="now-title">Loading the shelf…</h2>
+        <audio id="audio" controls preload="metadata"></audio>
+        <div class="cta" style="margin-top:18px">
+          <button class="btn ghost" id="prev">&larr; Previous</button>
+          <button class="btn" id="next">Next &rarr;</button>
+          <button class="btn ghost" id="resume" hidden>Resume</button>
+        </div>
+        <p class="card-blurb" style="margin-top:16px">
+          Your place is saved in this browser, per chapter. Open the page again and press Resume.
+        </p>
+      </div>
+
+      <div class="tracklist">
+        <h3>Chapters</h3>
+        <ol id="tracks"></ol>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Written and built by @pholoshos.</span>
+      <a class="fine" href="../../">Back to the library &rarr;</a>
+    </div>
+  </footer>
+
+  <script type="module" src="player.js"></script>
+</body>
+</html>
